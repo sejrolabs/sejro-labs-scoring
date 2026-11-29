@@ -71,6 +71,9 @@ def evaluate(
     train_dates: list[pd.Timestamp],
     test_date: pd.Timestamp,
     observed_through: pd.Timestamp,
+    *,
+    early_stopping_date: pd.Timestamp | None = None,
+    early_training_dates: tuple[pd.Timestamp, ...] = (),
 ) -> None:
     if not train_dates or len(set(train_dates)) != len(train_dates):
         raise ValueError("Fournir des dates d’entraînement distinctes")
@@ -78,6 +81,21 @@ def evaluate(
         raise ValueError(
             "Les cibles d’entraînement doivent être connues à la date du test"
         )
+
+    if early_stopping_date is not None:
+        if early_stopping_date + HORIZON + DELIVERY_BUFFER > test_date:
+            raise ValueError(
+                "La cible de validation doit être connue à la date du test"
+            )
+        if not early_training_dates or len(set(early_training_dates)) != len(
+            early_training_dates
+        ):
+            raise ValueError("Fournir des dates distinctes pour l’arrêt précoce")
+        if any(
+            date + HORIZON + DELIVERY_BUFFER > early_stopping_date
+            for date in early_training_dates
+        ):
+            raise ValueError("Les cibles doivent être connues à la date de validation")
 
     train_cohorts = []
     for date in sorted(train_dates):
@@ -105,12 +123,30 @@ def evaluate(
     print(f"PR-AUC (average precision) : {average_precision_score(target, scores):.6f}")
     print(f"Référence sans classement : {target.mean():.6f}")
 
-    budget = min(1000, len(test))
     ranked = test.assign(score=scores)
-    for label, column, ascending in [
+    rankings = [
         ("logistique", "score", False),
         ("récence", "recence_jours", True),
-    ]:
+    ]
+    if early_stopping_date is not None:
+        from mktscore.models.boosted import fit_xgboost
+
+        early_train = pd.concat(
+            [
+                build_cohort(orders, date, observed_through)
+                for date in early_training_dates
+            ]
+        )
+        validation = build_cohort(orders, early_stopping_date, observed_through)
+        boosted = fit_xgboost(early_train, validation, train, FEATURES)
+        boosted_scores = boosted.predict_proba(test[FEATURES])[:, 1]
+        boosted_ap = average_precision_score(target, boosted_scores)
+        print(f"PR-AUC XGBoost (average precision) : {boosted_ap:.6f}")
+        ranked["score_xgboost"] = boosted_scores
+        rankings.append(("XGBoost", "score_xgboost", False))
+
+    budget = min(1000, len(test))
+    for label, column, ascending in rankings:
         selected = ranked.sort_values(column, ascending=ascending, kind="stable")
         hits = selected.head(budget)["rachat_90j"].sum()
         print(
@@ -135,12 +171,18 @@ def main() -> None:
     parser.add_argument(
         "--test-date", type=pd.Timestamp, default=pd.Timestamp("2018-05-01")
     )
+    parser.add_argument("--early-stopping-date", type=pd.Timestamp)
+    parser.add_argument("--early-training-dates", nargs="+", type=pd.Timestamp)
     args = parser.parse_args()
+    if bool(args.early_stopping_date) != bool(args.early_training_dates):
+        parser.error("Fournir les deux options d’arrêt précoce pour comparer XGBoost")
     evaluate(
         load_delivered_orders(args.raw_dir),
         args.train_dates,
         args.test_date,
         args.observed_through,
+        early_stopping_date=args.early_stopping_date,
+        early_training_dates=tuple(args.early_training_dates or ()),
     )
 
 

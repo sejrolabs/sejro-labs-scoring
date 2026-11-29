@@ -65,3 +65,34 @@ acheteurs (7,59 % de rappel, 3,00 % de précision), la récence en retrouve
 Ces résultats mesurent la qualité du classement à une date. Pour établir
 l’effet incrémental d’un contact CRM, il faut comparer une audience
 contactée à un groupe témoin aléatoire.
+
+### Comparaison avec XGBoost
+
+```powershell
+poetry run python -m mktscore.models.temporal --observed-through 2018-09-01 --early-stopping-date 2018-01-01 --early-training-dates 2017-08-01 2017-09-01
+```
+
+Les cohortes d’août et septembre 2017 servent à ajuster un premier modèle.
+La cohorte du 1er janvier 2018 sert à sélectionner le nombre d’arbres sur
+la métrique `aucpr`, avec une patience de 25 itérations. Toutes ces cibles
+sont disponibles au moment où elles sont utilisées. Le modèle final est
+réentraîné avec le nombre d’arbres retenu sur les quatre mêmes cohortes
+que la logistique. La cohorte de mai sert à évaluer les deux modèles avec
+la même average precision et le même budget CRM de 1 000 contacts.
+
+Le poids des positifs est le ratio négatifs/positifs calculé sur chaque
+jeu d’entraînement. Il atteint 122,61 au réentraînement final. Cette
+pondération augmente la contribution des rachats pendant l’ajustement.
+Les scores pondérés nécessitent une évaluation de calibration avant
+d’être interprétés comme des probabilités de rachat.
+
+| Modèle | PR-AUC (average precision) | Rachats retrouvés dans le top 1 000 | Rappel |
+| --- | ---: | ---: | ---: |
+| Logistique | 0,018250 | 30 | 7,59 % |
+| XGBoost | 0,011165 | 29 | 7,34 % |
+| Récence | | 17 | 4,30 % |
+
+L’arrêt précoce retient un seul arbre. Son nombre limité de scores
+distincts rend le top 1 000 sensible au départage des ex æquo, qui suit
+l’ordre des identifiants clients. La logistique reste la référence à ce
+stade sur cette cohorte et avec ces trois variables.
