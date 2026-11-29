@@ -48,3 +48,45 @@ la répartition des groupes (SRM) et la méthode Delta.
 En semaine 3, construire des cohortes à plusieurs dates de scoring
 avec une fenêtre de suivi complète, puis évaluer une régression
 logistique sur une cohorte ultérieure avec la PR-AUC.
+
+## Semaine 3 · Scoring, calibration, SHAP et uplift
+
+La validation Olist suit les achats pendant 90 jours, puis laisse 30 jours
+pour confirmer les livraisons. À chaque simulation de campagne, seules
+les cohortes dont les cibles sont déjà connues alimentent l’entraînement.
+La logistique RFM retrouve 33, 36 et 30 futurs acheteurs dans le top
+1 000 de mars, avril et mai 2018, contre 12, 7 et 17 pour la récence.
+Les périodes de suivi se chevauchent. Les résultats décrivent la qualité
+du ciblage et permettent de comparer les méthodes à budget égal.
+[Notebook de validation temporelle](../notebooks/03_validation_temporelle_olist.ipynb).
+
+Sur mai, XGBoost obtient une average precision de 0,01117 avant
+optimisation et de 0,01650 après les 20 essais Optuna, contre 0,01825
+pour la logistique. Le XGBoost optimisé retrouve 32 futurs acheteurs
+dans le top 1 000 contre 30 pour la logistique. Comme mai avait déjà
+servi aux comparaisons et que l’écart est de deux acheteurs, la
+logistique reste la référence CRM de ce jalon.
+[Historique des essais](optuna_olist.json).
+
+Pour la calibration, la logistique a été ajustée sur août et septembre
+2017. L’isotonique ajustée sur janvier dégrade le Brier en mai
+(de 0,005931 à 0,005946). Dans le même top 1 000, on observe 31 rachats
+contre 34,44 attendus avec le score brut et 49,28 après calibration.
+Je retiens les probabilités brutes. Les contributions SHAP de cette
+logistique reconstruisent les 66 167 scores de mai sur l’échelle des
+log-odds. La récence domine en moyenne. Pour le client au rang 500,
+la fréquence explique la plus grande part de la hausse du score.
+[Diagramme de fiabilité](calibration_olist.png) et [graphique SHAP](shap_olist.png).
+
+Sur Criteo v2.1, l’uplift porte sur la visite après affectation
+randomisée. Le S-Learner mène en Qini (0,003114) et en AUUC (0,008998).
+À 20 % de l’audience, le T-Learner estime 40,76 visites incrémentales
+pour 1 000 personnes ciblées, contre 39,48 pour le S-Learner et 10,75
+au hasard. L’écart entre apprenants à ce budget reste descriptif et
+ces résultats concernent le benchmark Criteo.
+[Notebook uplift](../notebooks/04_uplift_criteo.ipynb).
+
+La semaine 4 débute par les contrats FastAPI de `/health`,
+`/predict` et `/explain`. Le contrat de prédiction utilise les
+probabilités brutes de la logistique. Les contributions d’explication
+s’expriment en log-odds.
