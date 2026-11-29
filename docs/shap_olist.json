@@ -1,0 +1,32 @@
+{
+  "training_dates": [
+    "2017-08-01",
+    "2017-09-01"
+  ],
+  "scoring_date": "2018-05-01",
+  "explained_clients": 66167,
+  "unit": "log_odds",
+  "background_rows": 36470,
+  "base_log_odds": -4.846581344034057,
+  "max_absolute_additivity_error": 8.881784197001252e-16,
+  "global_mean_absolute_shap": {
+    "recence_jours": 0.4355727189816739,
+    "frequence": 0.057961161250308854,
+    "montant_articles_brl": 0.016538115425313714
+  },
+  "example": {
+    "rank": 500,
+    "probability": 0.023816145332491573,
+    "log_odds": -3.7132872183568684,
+    "features": {
+      "recence_jours": 59.0,
+      "frequence": 2.0,
+      "montant_articles_brl": 99.80000000000001
+    },
+    "contributions": {
+      "recence_jours": 0.15158723736749763,
+      "frequence": 0.9880085814210126,
+      "montant_articles_brl": -0.006301693111321873
+    }
+  }
+}

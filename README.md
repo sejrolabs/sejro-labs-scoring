@@ -146,3 +146,32 @@ Le [diagramme de fiabilité](docs/calibration_olist.png) compare, pour
 les mêmes déciles de score brut, les probabilités moyennes au taux
 de rachat observé. Les points sont disponibles dans le
 [CSV de fiabilité](docs/calibration_olist.csv).
+
+### Explications SHAP de la logistique brute
+
+```powershell
+poetry run python -m mktscore.models.explainer --output docs/shap_olist.json
+```
+
+L’explication reprend le modèle brut de l’expérience de calibration,
+ajusté sur août et septembre 2017. Les contributions SHAP
+interventionnelles sont calculées exactement pour ce modèle linéaire
+dans l’espace des log-odds, après imputation et standardisation.
+Pour chaque variable, elles valent son coefficient multiplié par
+l’écart à la moyenne transformée du jeu d’entraînement. La valeur de
+référence et les contributions reconstruisent les 66 167 log-odds de
+mai avec une erreur absolue maximale inférieure à 10⁻¹⁰.
+Cette attribution explique la prédiction du modèle et ne répartit pas
+le crédit en fonction des corrélations entre les variables RFM.
+
+La récence domine globalement avec une contribution absolue moyenne
+de 0,436 log-odds, devant la fréquence (0,058) et le montant (0,017).
+Pour le client sélectionné au rang 500, la probabilité brute est de
+2,38 %. Ses deux commandes livrées expliquent l’essentiel de la hausse
+du score par rapport à la référence (+0,988 log-odds). Son dernier
+achat remonte à 59 jours (+0,152) et le montant cumulé des articles
+est de 99,80 BRL (−0,006).
+
+Le [graphique](docs/shap_olist.png) présente les deux lectures.
+Le [rapport JSON](docs/shap_olist.json) contient les contributions
+globales et locales sans identifiant client.
