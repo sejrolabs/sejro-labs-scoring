@@ -7,7 +7,7 @@ import pandas as pd
 from sklearn.impute import SimpleImputer  # type: ignore[import-untyped]
 from sklearn.linear_model import LogisticRegression  # type: ignore[import-untyped]
 from sklearn.metrics import average_precision_score  # type: ignore[import-untyped]
-from sklearn.pipeline import make_pipeline  # type: ignore[import-untyped]
+from sklearn.pipeline import Pipeline, make_pipeline  # type: ignore[import-untyped]
 from sklearn.preprocessing import StandardScaler  # type: ignore[import-untyped]
 
 from mktscore.data.loader import OlistDataLoader
@@ -66,6 +66,14 @@ def build_cohort(
     return cohort
 
 
+def logistic_pipeline() -> Pipeline:
+    return make_pipeline(
+        SimpleImputer(strategy="median"),
+        StandardScaler(),
+        LogisticRegression(max_iter=1000),
+    )
+
+
 def evaluate(
     orders: pd.DataFrame,
     train_dates: list[pd.Timestamp],
@@ -112,11 +120,7 @@ def evaluate(
     if train["rachat_90j"].nunique() != 2 or test["rachat_90j"].nunique() != 2:
         raise ValueError("L’entraînement et le test doivent contenir les deux classes")
 
-    model = make_pipeline(
-        SimpleImputer(strategy="median"),
-        StandardScaler(),
-        LogisticRegression(max_iter=1000),
-    )
+    model = logistic_pipeline()
     model.fit(train[FEATURES], train["rachat_90j"])
     scores = model.predict_proba(test[FEATURES])[:, 1]
     target = test["rachat_90j"]

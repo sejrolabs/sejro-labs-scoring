@@ -117,3 +117,32 @@ La logistique atteint 0,01825 et retrouve 30 acheteurs (7,59 % de rappel).
 Mai avait déjà servi aux comparaisons précédentes. L’écart de deux
 acheteurs motive une confirmation sur une nouvelle période avant de
 choisir le modèle pour ce budget CRM.
+
+### Calibration isotonique de la logistique
+
+```powershell
+poetry run python -m mktscore.models.calibrator --reliability-csv docs/calibration_olist.csv
+```
+
+La logistique est entraînée sur août et septembre 2017. Elle reste figée
+pendant l’ajustement isotonique sur janvier et l’évaluation sur mai.
+Cette expérience compare les probabilités avant et après calibration
+pour un même modèle. La logistique de comparaison avec XGBoost utilisait
+davantage de cohortes d’entraînement.
+
+| Prédiction sur mai | Score de Brier (plus bas = mieux) | Rachats attendus |
+| --- | ---: | ---: |
+| Taux constant observé en janvier | 0,005935761 | 480,14 |
+| Logistique brute | 0,005931185 | 429,73 |
+| Logistique calibrée | 0,005946449 | 455,66 |
+
+Mai compte 395 rachats parmi 66 167 clients. Dans le même top 1 000
+défini par le classement brut, on observe 31 rachats, contre 34,44
+attendus avec les probabilités brutes et 49,28 après calibration.
+Sur cette période, l’isotonique dégrade le Brier et surestime davantage
+le volume attendu dans le segment CRM prioritaire.
+
+Le [diagramme de fiabilité](docs/calibration_olist.png) compare, pour
+les mêmes déciles de score brut, les probabilités moyennes au taux
+de rachat observé. Les points sont disponibles dans le
+[CSV de fiabilité](docs/calibration_olist.csv).
