@@ -96,3 +96,24 @@ L’arrêt précoce retient un seul arbre. Son nombre limité de scores
 distincts rend le top 1 000 sensible au départage des ex æquo, qui suit
 l’ordre des identifiants clients. La logistique reste la référence à ce
 stade sur cette cohorte et avec ces trois variables.
+
+### Recherche d’hyperparamètres avec Optuna
+
+```powershell
+poetry run python -m mktscore.models.trainer --trials 20 --output docs/optuna_olist.json
+```
+
+Le premier essai reprend le XGBoost de référence. Les suivants explorent
+la profondeur, le taux d’apprentissage, le poids minimal des feuilles
+et la pondération des rachats. L’arrêt précoce choisit le nombre d’arbres
+avec `aucpr`. Optuna départage ensuite les essais par average precision
+sur janvier. Le [rapport JSON](docs/optuna_olist.json) conserve les 20
+essais, les versions des bibliothèques et les paramètres finaux.
+
+L’essai retenu atteint 0,02585 d’average precision en janvier, contre
+0,01237 pour le premier essai. Sur mai, le XGBoost optimisé atteint
+0,01650 et retrouve 32 acheteurs dans le top 1 000 (8,10 % de rappel).
+La logistique atteint 0,01825 et retrouve 30 acheteurs (7,59 % de rappel).
+Mai avait déjà servi aux comparaisons précédentes. L’écart de deux
+acheteurs motive une confirmation sur une nouvelle période avant de
+choisir le modèle pour ce budget CRM.

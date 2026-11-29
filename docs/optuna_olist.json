@@ -1,0 +1,278 @@
+{
+  "versions": {
+    "optuna": "5.1.0",
+    "xgboost": "3.2.0",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.4.6"
+  },
+  "early_training_dates": [
+    "2017-08-01",
+    "2017-09-01"
+  ],
+  "validation_date": "2018-01-01",
+  "final_training_dates": [
+    "2017-10-01",
+    "2017-11-01",
+    "2017-12-01",
+    "2018-01-01"
+  ],
+  "test_date": "2018-05-01",
+  "observed_through": "2018-09-01",
+  "seed": 42,
+  "best_trial": 12,
+  "final_parameters": {
+    "max_depth": 2,
+    "learning_rate": 0.09994122234565736,
+    "min_child_weight": 18,
+    "n_estimators": 31,
+    "scale_pos_weight": 11.072817322821095,
+    "random_state": 42,
+    "n_jobs": 2
+  },
+  "test_average_precision": 0.016501107797651297,
+  "top_1000_hits": 32,
+  "top_1000_recall": 0.0810126582278481,
+  "trials": [
+    {
+      "number": 0,
+      "state": "COMPLETE",
+      "validation_average_precision": 0.012368109093479393,
+      "parameters": {
+        "max_depth": 3,
+        "learning_rate": 0.05,
+        "min_child_weight": 1,
+        "weight_power": 1.0
+      },
+      "n_estimators": 1
+    },
+    {
+      "number": 1,
+      "state": "COMPLETE",
+      "validation_average_precision": 0.00869952718034416,
+      "parameters": {
+        "max_depth": 2,
+        "learning_rate": 0.1785436060870726,
+        "min_child_weight": 22,
+        "weight_power": 0.0
+      },
+      "n_estimators": 10
+    },
+    {
+      "number": 2,
+      "state": "COMPLETE",
+      "validation_average_precision": 0.021305059443583706,
+      "parameters": {
+        "max_depth": 1,
+        "learning_rate": 0.146962368105409,
+        "min_child_weight": 19,
+        "weight_power": 1.0
+      },
+      "n_estimators": 26
+    },
+    {
+      "number": 3,
+      "state": "COMPLETE",
+      "validation_average_precision": 0.010392189438422534,
+      "parameters": {
+        "max_depth": 4,
+        "learning_rate": 0.03261137469244295,
+        "min_child_weight": 6,
+        "weight_power": 1.0
+      },
+      "n_estimators": 21
+    },
+    {
+      "number": 4,
+      "state": "COMPLETE",
+      "validation_average_precision": 0.012841267159957138,
+      "parameters": {
+        "max_depth": 2,
+        "learning_rate": 0.039107417325490494,
+        "min_child_weight": 19,
+        "weight_power": 1.0
+      },
+      "n_estimators": 38
+    },
+    {
+      "number": 5,
+      "state": "COMPLETE",
+      "validation_average_precision": 0.024684432732824023,
+      "parameters": {
+        "max_depth": 2,
+        "learning_rate": 0.12195678219063029,
+        "min_child_weight": 6,
+        "weight_power": 0.5
+      },
+      "n_estimators": 35
+    },
+    {
+      "number": 6,
+      "state": "COMPLETE",
+      "validation_average_precision": 0.019451017227812086,
+      "parameters": {
+        "max_depth": 3,
+        "learning_rate": 0.029617890239950373,
+        "min_child_weight": 2,
+        "weight_power": 0.5
+      },
+      "n_estimators": 20
+    },
+    {
+      "number": 7,
+      "state": "COMPLETE",
+      "validation_average_precision": 0.012762311742703389,
+      "parameters": {
+        "max_depth": 2,
+        "learning_rate": 0.025043908574120786,
+        "min_child_weight": 21,
+        "weight_power": 1.0
+      },
+      "n_estimators": 60
+    },
+    {
+      "number": 8,
+      "state": "COMPLETE",
+      "validation_average_precision": 0.01517183642990229,
+      "parameters": {
+        "max_depth": 1,
+        "learning_rate": 0.16231191351941007,
+        "min_child_weight": 8,
+        "weight_power": 0.0
+      },
+      "n_estimators": 28
+    },
+    {
+      "number": 9,
+      "state": "COMPLETE",
+      "validation_average_precision": 0.013387133708156501,
+      "parameters": {
+        "max_depth": 3,
+        "learning_rate": 0.030611488731000357,
+        "min_child_weight": 30,
+        "weight_power": 0.5
+      },
+      "n_estimators": 53
+    },
+    {
+      "number": 10,
+      "state": "COMPLETE",
+      "validation_average_precision": 0.02563046928717777,
+      "parameters": {
+        "max_depth": 2,
+        "learning_rate": 0.08752314698385906,
+        "min_child_weight": 9,
+        "weight_power": 0.5
+      },
+      "n_estimators": 45
+    },
+    {
+      "number": 11,
+      "state": "COMPLETE",
+      "validation_average_precision": 0.022306989126988398,
+      "parameters": {
+        "max_depth": 1,
+        "learning_rate": 0.0712797316914721,
+        "min_child_weight": 6,
+        "weight_power": 0.5
+      },
+      "n_estimators": 29
+    },
+    {
+      "number": 12,
+      "state": "COMPLETE",
+      "validation_average_precision": 0.025848332613463955,
+      "parameters": {
+        "max_depth": 2,
+        "learning_rate": 0.09994122234565736,
+        "min_child_weight": 18,
+        "weight_power": 0.5
+      },
+      "n_estimators": 31
+    },
+    {
+      "number": 13,
+      "state": "COMPLETE",
+      "validation_average_precision": 0.02091539836643007,
+      "parameters": {
+        "max_depth": 3,
+        "learning_rate": 0.10126677813596487,
+        "min_child_weight": 20,
+        "weight_power": 0.5
+      },
+      "n_estimators": 22
+    },
+    {
+      "number": 14,
+      "state": "COMPLETE",
+      "validation_average_precision": 0.02514761713416645,
+      "parameters": {
+        "max_depth": 2,
+        "learning_rate": 0.19985139674627914,
+        "min_child_weight": 12,
+        "weight_power": 0.5
+      },
+      "n_estimators": 19
+    },
+    {
+      "number": 15,
+      "state": "COMPLETE",
+      "validation_average_precision": 0.020631337320328805,
+      "parameters": {
+        "max_depth": 3,
+        "learning_rate": 0.07600140596880273,
+        "min_child_weight": 12,
+        "weight_power": 0.5
+      },
+      "n_estimators": 6
+    },
+    {
+      "number": 16,
+      "state": "COMPLETE",
+      "validation_average_precision": 0.00860967480749036,
+      "parameters": {
+        "max_depth": 1,
+        "learning_rate": 0.08776233137484278,
+        "min_child_weight": 27,
+        "weight_power": 0.0
+      },
+      "n_estimators": 6
+    },
+    {
+      "number": 17,
+      "state": "COMPLETE",
+      "validation_average_precision": 0.0135360366876789,
+      "parameters": {
+        "max_depth": 2,
+        "learning_rate": 0.0637516302914248,
+        "min_child_weight": 27,
+        "weight_power": 0.5
+      },
+      "n_estimators": 38
+    },
+    {
+      "number": 18,
+      "state": "COMPLETE",
+      "validation_average_precision": 0.022387925571882534,
+      "parameters": {
+        "max_depth": 1,
+        "learning_rate": 0.057709150631009135,
+        "min_child_weight": 17,
+        "weight_power": 0.5
+      },
+      "n_estimators": 85
+    },
+    {
+      "number": 19,
+      "state": "COMPLETE",
+      "validation_average_precision": 0.013473718330616977,
+      "parameters": {
+        "max_depth": 2,
+        "learning_rate": 0.12315131001706238,
+        "min_child_weight": 23,
+        "weight_power": 0.5
+      },
+      "n_estimators": 18
+    }
+  ]
+}
