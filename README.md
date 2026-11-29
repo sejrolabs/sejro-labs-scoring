@@ -175,3 +175,17 @@ est de 99,80 BRL (−0,006).
 Le [graphique](docs/shap_olist.png) présente les deux lectures.
 Le [rapport JSON](docs/shap_olist.json) contient les contributions
 globales et locales sans identifiant client.
+
+### Uplift publicitaire sur Criteo
+
+Le [notebook Criteo](notebooks/04_uplift_criteo.ipynb) compare les
+T-Learner et S-Learner sur la visite, avec l’affectation randomisée
+comme traitement. Il contient la procédure pour rejouer le benchmark.
+Sur le test, le S-Learner devance le T-Learner sur le Qini et l’AUUC.
+Au budget de 20 % fixé pour la lecture CRM, le T-Learner estime
+40,76 visites incrémentales par 1 000 utilisateurs ciblés, contre
+39,48 pour le S-Learner et 10,75 pour le ciblage aléatoire.
+L’écart entre les deux modèles à ce budget reste descriptif.
+
+Données de Criteo AI Lab, v2.1, sous licence CC BY-NC-SA 4.0.
+Source et référence bibliographique dans le notebook.
