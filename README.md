@@ -271,3 +271,27 @@ Invoke-RestMethod "$base/health"
 Invoke-RestMethod "$base/predict" -Method Post -ContentType 'application/json' -Body $rfm
 Invoke-RestMethod "$base/explain" -Method Post -ContentType 'application/json' -Body $rfm
 ```
+
+### Lancer l’API et MLflow avec Docker Compose
+
+Depuis la racine du dépôt :
+
+```powershell
+docker compose up --build --wait
+docker compose ps
+```
+
+- API et Swagger sur [127.0.0.1:8080/docs](http://127.0.0.1:8080/docs).
+- Interface MLflow sur [127.0.0.1:5000](http://127.0.0.1:5000).
+
+Depuis le poste hôte, configure un client MLflow avec
+`MLFLOW_TRACKING_URI=http://127.0.0.1:5000`. Depuis un autre conteneur
+sur le réseau Compose, l’URI est `http://mlflow:5000`. Si un port hôte
+est déjà occupé, définis `SCORING_PORT` ou `MLFLOW_PORT` avant
+`docker compose up` et utilise le nouveau port dans l’URL locale.
+
+MLflow conserve dans le volume nommé `mlflow-data` les métadonnées
+SQLite des essais et leurs artefacts. `docker compose down` arrête les
+services en conservant ce volume. L’API charge son modèle JSON au
+démarrage et peut continuer à servir des prédictions pendant un
+redémarrage de MLflow.
