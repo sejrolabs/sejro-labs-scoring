@@ -48,3 +48,82 @@ la répartition des groupes (SRM) et la méthode Delta.
 En semaine 3, construire des cohortes à plusieurs dates de scoring
 avec une fenêtre de suivi complète, puis évaluer une régression
 logistique sur une cohorte ultérieure avec la PR-AUC.
+
+## Semaine 3 · Scoring, calibration, SHAP et uplift
+
+La validation Olist suit les achats pendant 90 jours, puis laisse 30 jours
+pour confirmer les livraisons. À chaque simulation de campagne, seules
+les cohortes dont les cibles sont déjà connues alimentent l’entraînement.
+La logistique RFM retrouve 33, 36 et 30 futurs acheteurs dans le top
+1 000 de mars, avril et mai 2018, contre 12, 7 et 17 pour la récence.
+Les périodes de suivi se chevauchent. Les résultats décrivent la qualité
+du ciblage et permettent de comparer les méthodes à budget égal.
+[Notebook de validation temporelle](../notebooks/03_validation_temporelle_olist.ipynb).
+
+Sur mai, XGBoost obtient une average precision de 0,01117 avant
+optimisation et de 0,01650 après les 20 essais Optuna, contre 0,01825
+pour la logistique. Le XGBoost optimisé retrouve 32 futurs acheteurs
+dans le top 1 000 contre 30 pour la logistique. Comme mai avait déjà
+servi aux comparaisons et que l’écart est de deux acheteurs, la
+logistique reste la référence CRM de ce jalon.
+[Historique des essais](optuna_olist.json).
+
+Pour la calibration, la logistique a été ajustée sur août et septembre
+2017. L’isotonique ajustée sur janvier dégrade le Brier en mai
+(de 0,005931 à 0,005946). Dans le même top 1 000, on observe 31 rachats
+contre 34,44 attendus avec le score brut et 49,28 après calibration.
+Je retiens les probabilités brutes. Les contributions SHAP de cette
+logistique reconstruisent les 66 167 scores de mai sur l’échelle des
+log-odds. La récence domine en moyenne. Pour le client au rang 500,
+la fréquence explique la plus grande part de la hausse du score.
+[Diagramme de fiabilité](calibration_olist.png) et [graphique SHAP](shap_olist.png).
+
+Sur Criteo v2.1, l’uplift porte sur la visite après affectation
+randomisée. Le S-Learner mène en Qini (0,003114) et en AUUC (0,008998).
+À 20 % de l’audience, le T-Learner estime 40,76 visites incrémentales
+pour 1 000 personnes ciblées, contre 39,48 pour le S-Learner et 10,75
+au hasard. L’écart entre apprenants à ce budget reste descriptif et
+ces résultats concernent le benchmark Criteo.
+[Notebook uplift](../notebooks/04_uplift_criteo.ipynb).
+
+La semaine 4 débute par les contrats FastAPI de `/health`,
+`/predict` et `/explain`. Le contrat de prédiction utilise les
+probabilités brutes de la logistique. Les contributions d’explication
+s’expriment en log-odds.
+
+## Semaine 4 · FastAPI, Docker et MLflow
+
+L’API sert les probabilités brutes de la logistique Olist avec le
+modèle versionné `olist-logistic-v1`. Les contrats Pydantic valident
+la récence, le nombre de commandes livrées et le montant des articles.
+Un montant absent est imputé à partir de la médiane d’entraînement.
+Le service charge les paramètres du modèle et sa référence SHAP au
+démarrage. L’export JSON reproduit les probabilités de scikit-learn et
+les contributions SHAP pour les 66 167 clients de la cohorte de mai 2018.
+[Artefact du modèle](../src/mktscore/models/olist_logistic_v1.json).
+
+Pour le client de référence (59 jours, 2 commandes, 99,80 BRL),
+`/predict` et `/explain` renvoient une probabilité de rachat de
+2,3816 %. La référence et les contributions SHAP s’additionnent en
+log-odds. La fonction logistique restitue le score de `/predict`.
+`/health` rapporte la version chargée et une récence négative donne
+un HTTP 422.
+[Contrats et commandes de vérification](../README.md#contrats-de-lapi-crm).
+
+L’image finale Linux amd64 tourne avec l’UID 10001. Docker mesure
+248 Mo pour l’image de service, contre 1,74 Go pour la première
+construction avec les bibliothèques d’entraînement. Le groupe
+`serving` fournit les dépendances verrouillées de l’API et la cible
+Docker de test exécute les 48 tests avec les dépendances de développement.
+[Dockerfile](../docker/Dockerfile).
+
+Docker Compose lance l’API et MLflow 3.18.0 sur la boucle locale.
+MLflow enregistre les métadonnées dans SQLite et les artefacts dans
+le même volume nommé. L’essai de vérification contient le score de
+référence et la réponse JSON de l’API. La métrique et le fichier sont
+encore lisibles après recréation du conteneur MLflow. L’API a continué
+à servir des prédictions pendant l’opération.
+[Configuration Compose](../compose.yaml).
+
+La semaine 5 commence par un workflow GitHub Actions pour exécuter
+Ruff, mypy et pytest avec un seuil de couverture mesuré sur la suite.

@@ -1,0 +1,47 @@
+name: sejro-scoring
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: sejro-scoring:api
+    ports:
+      - "127.0.0.1:${SCORING_PORT:-8080}:8080"
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.18.0@sha256:257204c77980b0f3450a26eb6089e487603fcdd4509529eadaf88f90669f5c13
+    working_dir: /var/lib/mlflow
+    command:
+      - mlflow
+      - server
+      - --host
+      - 0.0.0.0
+      - --port
+      - "5000"
+      - --workers
+      - "1"
+      - --allowed-hosts
+      - "localhost:*,127.0.0.1:*,mlflow:5000"
+      - --backend-store-uri
+      - sqlite:////var/lib/mlflow/tracking.db
+      - --serve-artifacts
+      - --artifacts-destination
+      - /var/lib/mlflow/artifacts
+    ports:
+      - "127.0.0.1:${MLFLOW_PORT:-5000}:5000"
+    volumes:
+      - mlflow-data:/var/lib/mlflow
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:5000/health', timeout=3).close()"
+      interval: 10s
+      timeout: 5s
+      start_period: 45s
+      retries: 6
+
+volumes:
+  mlflow-data:
