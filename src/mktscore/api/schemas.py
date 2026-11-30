@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+MAX_JSON_INTEGER = 2**53 - 1
 ModelVersion = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
@@ -12,8 +13,12 @@ class _ApiModel(BaseModel):
 
 
 class ScoringRequest(_ApiModel):
-    recence_jours: int = Field(ge=0, description="Jours depuis le dernier achat livré.")
-    frequence: int = Field(ge=1, description="Nombre de commandes déjà livrées.")
+    recence_jours: int = Field(
+        ge=0, le=MAX_JSON_INTEGER, description="Jours depuis le dernier achat livré."
+    )
+    frequence: int = Field(
+        ge=1, le=MAX_JSON_INTEGER, description="Nombre de commandes déjà livrées."
+    )
     montant_articles_brl: float | None = Field(
         default=None,
         ge=0,

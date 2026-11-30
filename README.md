@@ -193,10 +193,10 @@ Source et référence bibliographique dans le notebook.
 ## Contrats de l’API CRM
 
 Les schémas Pydantic 2 se trouvent dans
-[`mktscore.api.schemas`](src/mktscore/api/schemas.py). Ils serviront à
-valider les entrées et les sorties des routes FastAPI.
+[`mktscore.api.schemas`](src/mktscore/api/schemas.py). Ils valident les
+entrées et les sorties des routes FastAPI.
 
-| Route prévue | Entrée | Réponse |
+| Route | Entrée | Réponse |
 | --- | --- | --- |
 | `GET /health` | Aucune | Statut `ok` et version du modèle chargé |
 | `POST /predict` | Variables RFM | Probabilité brute de rachat à 90 jours et version du modèle |
@@ -207,9 +207,10 @@ d’au moins 1, puisque la population éligible a déjà reçu une commande.
 Le montant des articles est exprimé en BRL hors livraison. Il peut être
 omis ou valoir `null` pour laisser le pipeline l’imputer. Une valeur de
 0 représente un montant effectivement nul. Les nombres transmis sous
-forme de chaînes et les champs inconnus sont rejetés.
+forme de chaînes et les champs inconnus sont rejetés avec un statut HTTP 422.
+La récence et la fréquence respectent la plage des entiers exacts en JSON.
 
-Le client au rang 500 de l’analyse SHAP sert d’exemple pour le futur test
+Le client au rang 500 de l’analyse SHAP sert d’exemple pour le test
 HTTP. Avec le modèle brut entraîné sur août et septembre 2017, ses
 variables RFM correspondent à une probabilité d’environ 2,38 %.
 
@@ -220,3 +221,25 @@ variables RFM correspondent à une probabilité d’environ 2,38 %.
   "montant_articles_brl": 99.8
 }
 ```
+
+### Lancer le service en local
+
+```powershell
+poetry install
+poetry run uvicorn mktscore.api.app:app
+```
+
+Le service charge le modèle JSON versionné `olist-logistic-v1` une seule
+fois au démarrage. Le fichier embarque les paramètres d’imputation,
+de standardisation et de régression, ainsi que la référence SHAP.
+Les CSV Olist sont nécessaires pour reproduire l’export.
+
+```powershell
+poetry run python -m mktscore.models.export_model --output src/mktscore/models/olist_logistic_v1.json
+```
+
+Le [Swagger local](http://127.0.0.1:8000/docs) permet de tester les trois
+routes. Pour le cas RFM ci-dessus, `/predict` et `/explain` renvoient
+une probabilité brute d’environ 0,023816. Pour reconstruire cette
+probabilité depuis l’explication, ajouter les trois contributions à
+`reference_log_odds`, puis appliquer la fonction logistique.

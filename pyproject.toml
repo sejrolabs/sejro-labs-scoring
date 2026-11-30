@@ -12,6 +12,8 @@ dependencies = [
     "scikit-learn",
     "xgboost",
     "pydantic (>=2,<3)",
+    "fastapi (>=0.165.0,<0.166.0)",
+    "uvicorn (>=0.55.0,<0.56.0)",
 ]
 
 
@@ -25,6 +27,7 @@ dev = [
     "ipykernel (>=7.4.0,<8.0.0)",
     "pytest-cov (>=7.1.0,<8.0.0)",
     "optuna (>=4,<6)",
+    "httpx2 (>=2.16.2,<3.0.0)",
 ]
 
 

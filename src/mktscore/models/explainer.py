@@ -33,7 +33,9 @@ def linear_shap(
     return base, pd.DataFrame(values, index=clients.index, columns=clients.columns)
 
 
-def explain_olist(raw_dir: Path, output: Path) -> None:
+def fit_olist_reference(
+    raw_dir: Path,
+) -> tuple[Pipeline, pd.DataFrame, pd.DataFrame]:
     if max(TRAIN_DATES) + HORIZON + DELIVERY_BUFFER > TEST_DATE:
         raise ValueError(
             "Les cibles d’entraînement doivent être disponibles au scoring"
@@ -44,14 +46,20 @@ def explain_olist(raw_dir: Path, output: Path) -> None:
         [build_cohort(orders, date, OBSERVED_THROUGH) for date in TRAIN_DATES]
     )
     test = build_cohort(orders, TEST_DATE, OBSERVED_THROUGH)
-    if train["rachat_90j"].nunique() != 2 or len(test) < EXAMPLE_RANK:
-        raise ValueError(
-            "Il faut deux classes à l’entraînement et 500 clients à expliquer"
-        )
+    if train["rachat_90j"].nunique() != 2:
+        raise ValueError("L’entraînement doit contenir les deux classes")
 
     model = logistic_pipeline()
-    background, clients = train[FEATURES], test[FEATURES]
+    background = train[FEATURES]
     model.fit(background, train["rachat_90j"])
+    return model, background, test[FEATURES]
+
+
+def explain_olist(raw_dir: Path, output: Path) -> None:
+    model, background, clients = fit_olist_reference(raw_dir)
+    if len(clients) < EXAMPLE_RANK:
+        raise ValueError("Il faut au moins 500 clients à expliquer")
+
     base, contributions = linear_shap(model, background, clients)
     reconstructed = base + contributions.sum(axis=1)
     logits = model.decision_function(clients)

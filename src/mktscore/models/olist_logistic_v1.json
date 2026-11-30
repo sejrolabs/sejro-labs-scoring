@@ -1,0 +1,31 @@
+{
+  "model_version": "olist-logistic-v1",
+  "training_dates": [
+    "2017-08-01",
+    "2017-09-01"
+  ],
+  "reference_log_odds": -4.846581344034057,
+  "features": {
+    "recence_jours": {
+      "median": 90.0,
+      "mean": 99.04943789415958,
+      "scale": 62.05207129545193,
+      "coefficient": -0.23486726793686863,
+      "reference": 3.1172700225285446e-17
+    },
+    "frequence": {
+      "median": 1.0,
+      "mean": 1.0261584864272004,
+      "scale": 0.17579345789747614,
+      "coefficient": 0.17835083279944405,
+      "reference": 1.0209059323780985e-16
+    },
+    "montant_articles_brl": {
+      "median": 86.99,
+      "mean": 139.90895612832466,
+      "scale": 228.78617666312232,
+      "coefficient": 0.03594559451587225,
+      "reference": -3.9745192787238943e-17
+    }
+  }
+}
