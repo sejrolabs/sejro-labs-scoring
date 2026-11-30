@@ -127,3 +127,50 @@ encore lisibles après recréation du conteneur MLflow. L’API a continué
 
 La semaine 5 commence par un workflow GitHub Actions pour exécuter
 Ruff, mypy et pytest avec un seuil de couverture mesuré sur la suite.
+
+## Semaines 5 et 6 · CI/CD et suivi de dérive
+
+Le workflow de CI vérifie Ruff, mypy et pytest sur les PR. Le seuil
+de couverture, branches incluses, est fixé à 45 %, la référence mesurée
+avant l’ajout de l’audit. Le workflow Cloud Run utilise la même CI sur
+`main`, construit l’image par SHA et déploie son digest depuis
+Artifact Registry lorsque la fédération et les variables sont configurées.
+[Procédure de déploiement](deploiement-gcp.md).
+
+L’audit PSI fige les classes sur la fenêtre de référence et conserve
+les valeurs hors bornes et manquantes. La comparaison historique entre
+août–septembre 2017 et mai 2018 déclenche une alerte sur la récence.
+En mai, 13,0 % des clients dépassent la borne historique de 350 jours.
+La fréquence et le montant restent stables. En service, une alerte
+conduit à vérifier la collecte et l’évolution de la population, puis
+à comparer les performances quand les rachats sont observables.
+[Rapport de démonstration Olist](audit_olist.json).
+
+La validation cloud demande un projet Google Cloud, la fédération
+GitHub et un premier déploiement. Les mesures de latence à froid et à
+chaud, l’enregistrement dans Vertex AI et l’audit d’une fenêtre de
+service réelle restent à réaliser sur cet environnement.
+
+## Livraison locale · v1.0.0
+
+Le jalon livre une plateforme reproductible sur le poste de travail.
+Docker Compose démarre FastAPI et MLflow. La commande
+`docker compose run --rm registry` associe dans MLflow l’artefact
+JSON et le contrat OpenAPI du modèle `olist-logistic-v1`. Une
+seconde exécution retrouve la même version et vérifie les deux
+fichiers téléchargés.
+
+Le cas Olist de référence renvoie 2,3816 %. Les contributions SHAP
+reconstruisent le score et une récence négative renvoie un HTTP 422.
+Sur 100 prédictions à chaud depuis le poste Windows avec Docker
+Desktop, le p95 mesuré est de 5,8 ms. La suite comprend 57 tests.
+[Démo et vérification](../README.md#démo-locale).
+
+Pour la présentation CRM, la logistique retrouve 13 à 29 futurs
+acheteurs supplémentaires à budget égal selon la date Olist. Le
+notebook Criteo illustre l’effet incrémental d’une affectation
+randomisée. L’audit PSI montre comment détecter un changement de
+population à examiner avant de recalculer la performance du modèle.
+
+La livraison de référence est locale. La procédure Google Cloud
+documente l’extension vers un environnement hébergé.

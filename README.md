@@ -1,5 +1,32 @@
 # Sejro Labs - Plateforme de scoring de rachat
 
+## Démo locale
+
+Avec Docker démarré, lancer ces deux commandes depuis la racine du dépôt.
+
+```powershell
+docker compose up --build --wait
+docker compose run --rm registry
+```
+
+Ouvrir [Swagger](http://127.0.0.1:8080/docs) pour tester les routes et
+[MLflow](http://127.0.0.1:5000) pour retrouver le modèle
+`sejro-scoring-olist`, alias `olist-logistic-v1`. Le registre
+associe l’artefact JSON au contrat OpenAPI de l’API en cours
+d’exécution. La commande vérifie les fichiers téléchargés et
+réutilise la version existante si leur contenu est identique.
+
+Avec Python installé, vérifier la prédiction, la reconstruction SHAP
+et le rejet d’une entrée invalide, puis mesurer le p95 à chaud sur
+la boucle locale.
+
+```powershell
+python scripts/verify_local.py --requests 100
+```
+
+Arrêter la démo avec `docker compose down`. Le volume nommé conserve
+les expériences, les versions et les artefacts MLflow.
+
 ## Objectif
 
 Construire une plateforme qui estime, pour chaque client éligible,
@@ -10,12 +37,12 @@ leur probabilité de rachat et sélectionner une audience pour une campagne.
 
 ## Données
 
-Le projet s’appuiera sur les données de commandes du jeu de données
+Le projet s’appuie sur les données de commandes du jeu de données
 Olist Brazilian E-Commerce.
 
 ## Livrable
 
-Une API FastAPI exposera les probabilités de rachat et les principaux
+L’API FastAPI expose les probabilités de rachat et les principaux
 facteurs qui contribuent à chaque prédiction.
 ## Validation temporelle Olist
 
@@ -295,3 +322,39 @@ SQLite des essais et leurs artefacts. `docker compose down` arrête les
 services en conservant ce volume. L’API charge son modèle JSON au
 démarrage et peut continuer à servir des prédictions pendant un
 redémarrage de MLflow.
+
+## CI et audit de dérive
+
+Le workflow [CI](.github/workflows/ci.yml) exécute Ruff, mypy et pytest
+avec un seuil de couverture initial de 45 %, branches incluses. Le
+[workflow de déploiement](.github/workflows/cd.yml) réutilise ces
+vérifications sur `main`. Pour configurer l’identité fédérée et les
+variables nécessaires, voir le [guide Google Cloud](docs/deploiement-gcp.md).
+
+L’audit compare deux CSV contenant `recence_jours`, `frequence` et
+`montant_articles_brl`. Passer une référence représentative du modèle
+et une fenêtre de service préparée avec les mêmes définitions RFM.
+
+```powershell
+poetry run python -m mktscore.monitoring.run_audit --reference reference.csv --observed service.csv --output audit.json
+```
+
+Le PSI utilise des quantiles de la référence et conserve des classes
+distinctes pour les variables à faible cardinalité. Il compte
+séparément les valeurs hors des bornes et les valeurs manquantes.
+Le lissage évite la division par zéro. Les seuils de surveillance
+(0,10) et d’alerte (0,25) servent de repères. Une alerte sur les
+entrées invite à examiner la population et les données de collecte,
+puis à mesurer la performance quand les cibles arrivent à maturité.
+
+Voir l’[architecture](docs/architecture.md) et l’[exemple Azure Pipelines](docs/azure-pipelines.md).
+
+Dans l’[audit de démonstration Olist](docs/audit_olist.json), la
+référence regroupe les cohortes d’août et septembre 2017 utilisées
+pour entraîner le modèle. La fenêtre observée correspond à la cohorte
+historique de mai 2018. La récence déclenche une alerte (PSI **1,971**).
+En mai, **13,0 %** des clients dépassent la récence maximale de la
+référence (350 jours). La fréquence (0,001) et le montant (0,004) restent
+stables selon ces seuils. Cette comparaison illustre le vieillissement
+d’une base éligible entre deux dates. L’audit d’un service utilise
+les variables réellement reçues pendant la fenêtre de service.
