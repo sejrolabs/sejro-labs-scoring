@@ -1,0 +1,36 @@
+name: CI Python
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Ruff, mypy et pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Installer Poetry
+        run: python -m pip install poetry==2.5.1
+      - name: Installer les dépendances verrouillées
+        run: |
+          poetry check --lock
+          poetry install --no-interaction
+      - name: Vérifier Ruff et le format Python
+        run: |
+          poetry run ruff check src tests scripts
+          poetry run ruff format --check src tests scripts
+      - name: Vérifier les types
+        run: poetry run mypy src tests scripts
+      - name: Lancer les tests et mesurer la couverture
+        run: poetry run pytest --cov=mktscore --cov-branch --cov-report=term-missing --cov-fail-under=45 -q

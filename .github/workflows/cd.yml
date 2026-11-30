@@ -1,0 +1,64 @@
+name: CD Cloud Run
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloud-run-production
+  cancel-in-progress: false
+
+jobs:
+  quality:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Publier l’image et déployer
+    needs: quality
+    if: vars.GCP_WIF_PROVIDER != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      GCP_PROJECT: ${{ vars.GCP_PROJECT }}
+      GCP_REGION: ${{ vars.GCP_REGION }}
+      GCP_ARTIFACT_REPOSITORY: ${{ vars.GCP_ARTIFACT_REPOSITORY }}
+      GCP_RUN_SERVICE: ${{ vars.GCP_RUN_SERVICE }}
+      GCP_DEPLOY_IDENTITY: ${{ vars.GCP_DEPLOY_IDENTITY }}
+      GCP_RUN_IDENTITY: ${{ vars.GCP_RUN_IDENTITY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Construire l’image du commit
+        shell: bash
+        run: |
+          : "${GCP_PROJECT:?Configurer GCP_PROJECT}" "${GCP_REGION:?Configurer GCP_REGION}"
+          : "${GCP_ARTIFACT_REPOSITORY:?Configurer GCP_ARTIFACT_REPOSITORY}"
+          : "${GCP_RUN_SERVICE:?Configurer GCP_RUN_SERVICE}" "${GCP_RUN_IDENTITY:?Configurer GCP_RUN_IDENTITY}"
+          : "${GCP_DEPLOY_IDENTITY:?Configurer GCP_DEPLOY_IDENTITY}"
+          image="${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT}/${GCP_ARTIFACT_REPOSITORY}/scoring:${GITHUB_SHA}"
+          docker build --platform linux/amd64 --file docker/Dockerfile --tag "$image" .
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT }}
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_IDENTITY }}
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+      - name: Publier et déployer le digest
+        shell: bash
+        run: |
+          gcloud auth configure-docker "${GCP_REGION}-docker.pkg.dev" --quiet
+          docker push "$IMAGE"
+          digest="$(gcloud artifacts docker images describe "$IMAGE" --project "$GCP_PROJECT" --format='value(image_summary.fully_qualified_digest)')"
+          [[ "$digest" == "${IMAGE%:*}"@sha256:* ]]
+          gcloud run deploy "$GCP_RUN_SERVICE" \
+            --project "$GCP_PROJECT" --region "$GCP_REGION" --image "$digest" \
+            --service-account "$GCP_RUN_IDENTITY" --port 8080 \
+            --cpu 1 --memory 512Mi --min 0 --max 2 --quiet
