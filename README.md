@@ -243,3 +243,31 @@ routes. Pour le cas RFM ci-dessus, `/predict` et `/explain` renvoient
 une probabilité brute d’environ 0,023816. Pour reconstruire cette
 probabilité depuis l’explication, ajouter les trois contributions à
 `reference_log_odds`, puis appliquer la fonction logistique.
+
+### Lancer et tester le service dans Docker
+
+Depuis la racine du dépôt, avec le moteur Linux de Docker démarré :
+
+```powershell
+docker build --output type=cacheonly --target test -f docker/Dockerfile .
+docker build -f docker/Dockerfile -t sejro-scoring:api .
+docker run --rm -p 127.0.0.1:8080:8080 sejro-scoring:api
+```
+
+La cible `test` exécute pytest pendant la construction. L’image finale
+utilise le groupe de dépendances `serving` verrouillé par Poetry et tourne
+avec l’utilisateur non-root d’UID 10001. Le contexte de construction
+contient uniquement les fichiers nécessaires au service et aux tests.
+Le conteneur écoute sur `PORT`, qui vaut 8080 par défaut, et son contrôle
+de santé interroge `/health`.
+
+Une fois le conteneur démarré, ces requêtes peuvent être lancées depuis
+un autre terminal PowerShell.
+
+```powershell
+$base = 'http://127.0.0.1:8080'
+$rfm = @{ recence_jours = 59; frequence = 2; montant_articles_brl = 99.8 } | ConvertTo-Json
+Invoke-RestMethod "$base/health"
+Invoke-RestMethod "$base/predict" -Method Post -ContentType 'application/json' -Body $rfm
+Invoke-RestMethod "$base/explain" -Method Post -ContentType 'application/json' -Body $rfm
+```

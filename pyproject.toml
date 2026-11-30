@@ -18,6 +18,8 @@ dependencies = [
 
 
 [dependency-groups]
+serving = ["fastapi", "pydantic", "uvicorn"]
+
 dev = [
     "pytest",
     "ruff",
