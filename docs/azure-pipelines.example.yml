@@ -1,0 +1,22 @@
+# Exemple autonome de contrôle qualité avec Azure Pipelines.
+trigger: none
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: "3.11"
+  - bash: python -m pip install poetry==2.5.1
+    displayName: Installer Poetry
+  - bash: |
+      set -e
+      poetry check --lock
+      poetry install --no-interaction
+      poetry run ruff check src tests scripts
+      poetry run ruff format --check src tests scripts
+      poetry run mypy src tests scripts
+      poetry run pytest --cov=mktscore --cov-branch --cov-report=term-missing --cov-fail-under=45 -q
+    displayName: Vérifier le code et la couverture
