@@ -189,3 +189,34 @@ L’écart entre les deux modèles à ce budget reste descriptif.
 
 Données de Criteo AI Lab, v2.1, sous licence CC BY-NC-SA 4.0.
 Source et référence bibliographique dans le notebook.
+
+## Contrats de l’API CRM
+
+Les schémas Pydantic 2 se trouvent dans
+[`mktscore.api.schemas`](src/mktscore/api/schemas.py). Ils serviront à
+valider les entrées et les sorties des routes FastAPI.
+
+| Route prévue | Entrée | Réponse |
+| --- | --- | --- |
+| `GET /health` | Aucune | Statut `ok` et version du modèle chargé |
+| `POST /predict` | Variables RFM | Probabilité brute de rachat à 90 jours et version du modèle |
+| `POST /explain` | Mêmes variables RFM | Même prédiction, valeur de référence et trois contributions signées en log-odds |
+
+La récence est un entier positif ou nul. La fréquence est un entier
+d’au moins 1, puisque la population éligible a déjà reçu une commande.
+Le montant des articles est exprimé en BRL hors livraison. Il peut être
+omis ou valoir `null` pour laisser le pipeline l’imputer. Une valeur de
+0 représente un montant effectivement nul. Les nombres transmis sous
+forme de chaînes et les champs inconnus sont rejetés.
+
+Le client au rang 500 de l’analyse SHAP sert d’exemple pour le futur test
+HTTP. Avec le modèle brut entraîné sur août et septembre 2017, ses
+variables RFM correspondent à une probabilité d’environ 2,38 %.
+
+```json
+{
+  "recence_jours": 59,
+  "frequence": 2,
+  "montant_articles_brl": 99.8
+}
+```
