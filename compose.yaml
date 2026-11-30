@@ -10,7 +10,7 @@ services:
       - "127.0.0.1:${SCORING_PORT:-8080}:8080"
 
   mlflow:
-    image: ghcr.io/mlflow/mlflow:v3.18.0@sha256:257204c77980b0f3450a26eb6089e487603fcdd4509529eadaf88f90669f5c13
+    image: &mlflow_image ghcr.io/mlflow/mlflow:v3.18.0@sha256:257204c77980b0f3450a26eb6089e487603fcdd4509529eadaf88f90669f5c13
     working_dir: /var/lib/mlflow
     command:
       - mlflow
@@ -43,5 +43,17 @@ services:
       start_period: 45s
       retries: 6
 
+  registry:
+    profiles: [outils]
+    image: *mlflow_image
+    entrypoint: ["python", "/project/register_local_model.py"]
+    volumes:
+      - ./scripts/register_local_model.py:/project/register_local_model.py:ro
+      - ./src/mktscore/models/olist_logistic_v1.json:/project/model.json:ro
+    depends_on:
+      api:
+        condition: service_healthy
+      mlflow:
+        condition: service_healthy
 volumes:
   mlflow-data:

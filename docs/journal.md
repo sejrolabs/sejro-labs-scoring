@@ -150,3 +150,27 @@ La validation cloud demande un projet Google Cloud, la fédération
 GitHub et un premier déploiement. Les mesures de latence à froid et à
 chaud, l’enregistrement dans Vertex AI et l’audit d’une fenêtre de
 service réelle restent à réaliser sur cet environnement.
+
+## Livraison locale · v1.0.0
+
+Le jalon livre une plateforme reproductible sur le poste de travail.
+Docker Compose démarre FastAPI et MLflow. La commande
+`docker compose run --rm registry` associe dans MLflow l’artefact
+JSON et le contrat OpenAPI du modèle `olist-logistic-v1`. Une
+seconde exécution retrouve la même version et vérifie les deux
+fichiers téléchargés.
+
+Le cas Olist de référence renvoie 2,3816 %. Les contributions SHAP
+reconstruisent le score et une récence négative renvoie un HTTP 422.
+Sur 100 prédictions à chaud depuis le poste Windows avec Docker
+Desktop, le p95 mesuré est de 5,8 ms. La suite comprend 57 tests.
+[Démo et vérification](../README.md#démo-locale).
+
+Pour la présentation CRM, la logistique retrouve 13 à 29 futurs
+acheteurs supplémentaires à budget égal selon la date Olist. Le
+notebook Criteo illustre l’effet incrémental d’une affectation
+randomisée. L’audit PSI montre comment détecter un changement de
+population à examiner avant de recalculer la performance du modèle.
+
+La livraison de référence est locale. La procédure Google Cloud
+documente l’extension vers un environnement hébergé.

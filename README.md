@@ -1,5 +1,32 @@
 # Sejro Labs - Plateforme de scoring de rachat
 
+## Démo locale
+
+Avec Docker démarré, lancer ces deux commandes depuis la racine du dépôt.
+
+```powershell
+docker compose up --build --wait
+docker compose run --rm registry
+```
+
+Ouvrir [Swagger](http://127.0.0.1:8080/docs) pour tester les routes et
+[MLflow](http://127.0.0.1:5000) pour retrouver le modèle
+`sejro-scoring-olist`, alias `olist-logistic-v1`. Le registre
+associe l’artefact JSON au contrat OpenAPI de l’API en cours
+d’exécution. La commande vérifie les fichiers téléchargés et
+réutilise la version existante si leur contenu est identique.
+
+Avec Python installé, vérifier la prédiction, la reconstruction SHAP
+et le rejet d’une entrée invalide, puis mesurer le p95 à chaud sur
+la boucle locale.
+
+```powershell
+python scripts/verify_local.py --requests 100
+```
+
+Arrêter la démo avec `docker compose down`. Le volume nommé conserve
+les expériences, les versions et les artefacts MLflow.
+
 ## Objectif
 
 Construire une plateforme qui estime, pour chaque client éligible,
